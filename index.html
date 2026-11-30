@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F2F2C">
+<title>Calendario dell’avvento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Karla:wght@400;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --notte:#0F2F2C; --notte2:#17413D; --carta:#F6EFE6; --bacca:#B5294E;
+  --oro:#E8B64C; --testo:#EAF1EE; --inchiostro:#22302E;
+  --serif:'Fraunces',Georgia,serif; --sans:'Karla',system-ui,sans-serif; --mano:'Caveat','Segoe Script',cursive;
+}
+*{box-sizing:border-box}
+html{background:var(--notte)}
+body{
+  margin:0; min-height:100vh; color:var(--testo); font:400 1.05rem/1.55 var(--sans);
+  background:radial-gradient(120% 60% at 50% 0%,#1d514b 0%,var(--notte) 60%);
+  padding:max(1.5rem,env(safe-area-inset-top)) 1.1rem max(2rem,env(safe-area-inset-bottom));
+}
+main{max-width:720px;margin:0 auto}
+header{text-align:center;padding:1.2rem 0 1.6rem}
+h1{font:800 clamp(1.8rem,7vw,2.8rem)/1.1 var(--serif);margin:0 0 .6rem;color:var(--oro);text-wrap:balance}
+#conto{margin:0;color:#BFD3CE;min-height:1.5em}
+.griglia{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+@media (min-width:560px){.griglia{grid-template-columns:repeat(6,1fr);gap:.8rem}}
+.casella{
+  position:relative; aspect-ratio:1/1.1; border-radius:14px 14px 6px 6px; cursor:pointer;
+  background:var(--notte2); border:1.5px solid rgba(232,182,76,.35); color:var(--oro);
+  font:800 clamp(1.4rem,6vw,2rem) var(--serif); display:grid; place-items:center; padding:0;
+}
+.casella:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.casella svg{position:absolute;right:7px;bottom:7px;width:14px;height:14px;fill:currentColor;opacity:.7}
+.casella.chiusa{opacity:.6}
+.casella.pronta{background:var(--bacca);color:#fff;border-color:var(--oro);animation:luce 2.6s ease-in-out infinite}
+.casella.pronta svg,.casella.aperta svg{display:none}
+.casella.aperta{background:var(--carta);color:var(--notte);border-color:transparent}
+.casella.aperta::after{content:"♥";position:absolute;right:7px;bottom:5px;font:400 .8rem var(--sans);color:var(--bacca)}
+@keyframes luce{0%,100%{box-shadow:0 0 0 0 rgba(232,182,76,.0)}50%{box-shadow:0 0 18px 2px rgba(232,182,76,.55)}}
+@media (prefers-reduced-motion:reduce){.casella.pronta{animation:none;box-shadow:0 0 14px 1px rgba(232,182,76,.5)}}
+
+#avviso{
+  position:fixed;left:50%;bottom:max(1.4rem,env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  background:var(--carta);color:var(--inchiostro);padding:.7rem 1.1rem;border-radius:999px;font-weight:600;
+  opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center;z-index:20
+}
+#avviso.visibile{opacity:1;transform:translate(-50%,0)}
+
+dialog{
+  border:0;padding:0;background:transparent;color:var(--inchiostro);width:min(92vw,460px);max-height:90vh;overflow:visible;
+}
+dialog::backdrop{background:rgba(6,24,22,.82)}
+dialog[open]{animation:entra .28s ease-out}
+@keyframes entra{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+.foglio{background:var(--carta);border-radius:12px;padding:1.4rem 1.3rem 1.5rem;max-height:90vh;overflow:auto}
+.foglio h2{font:800 1.6rem/1.15 var(--serif);margin:0 0 .2rem;color:var(--notte)}
+.data{margin:0 0 1rem;color:#5d6d69;font-size:.95rem}
+.polaroid{background:#fff;padding:10px 10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.22);transform:rotate(-1.6deg);margin:.4rem 0 1.2rem}
+.polaroid img{display:block;width:100%;height:auto;max-height:55vh;object-fit:contain}
+.scarica{
+  display:block;width:fit-content;margin:.4rem 0 .2rem;background:var(--bacca);color:#fff;text-decoration:none;
+  font-weight:600;padding:.65rem 1.4rem;border-radius:999px
+}
+.scarica:focus-visible{outline:3px solid var(--notte);outline-offset:3px}
+.buono{margin:.9rem 0 .8rem}
+.buono img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.bigliettino{font:700 1.5rem/1.25 var(--mano);color:var(--bacca);margin:.7rem .3rem 0}
+.testo{margin:0 0 .8rem;white-space:pre-line}
+.chiudi{
+  display:block;margin:1rem auto 0;border:0;border-radius:999px;background:var(--notte);color:var(--carta);
+  font:600 1rem var(--sans);padding:.65rem 1.6rem;cursor:pointer
+}
+.chiudi:focus-visible{outline:3px solid var(--bacca);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="dedica"></h1>
+    <p id="conto"></p>
+  </header>
+  <section class="griglia" id="griglia" aria-label="Caselle del calendario"></section>
+</main>
+
+<div id="avviso" role="status" aria-live="polite"></div>
+
+<dialog id="finestra" aria-labelledby="f-titolo">
+  <div class="foglio">
+    <h2 id="f-titolo"></h2>
+    <p class="data" id="f-data"></p>
+    <div id="f-corpo"></div>
+    <button class="chiudi" id="chiudi" type="button">Chiudi</button>
+  </div>
+</dialog>
+
+<script>
+/* ============================================================
+   MODIFICA QUI: tutto il contenuto del calendario sta in questa parte
+   ============================================================ */
+const ANNO = 2026;
+const ORA_APERTURA = 0;            // ora di sblocco di default (0 = mezzanotte, ora italiana)
+const DEDICA = "Ventiquattro giorni, uno alla volta";
+
+/* Per ogni giorno puoi usare:
+   titolo       -> titolo della casella
+   testo        -> messaggio
+   foto         -> percorso della foto, es. "foto/02.jpg" (metti i file nella cartella foto)
+   bigliettino  -> frase scritta a mano sotto la foto
+   ora          -> (facoltativo) ora di sblocco diversa da quella di default, es. 18
+   I giorni che non compili mostrano un segnaposto. */
+const GIORNI = {
+  1: {
+    titolo: "Si comincia",
+    testo: "Quest’anno ho pensato di fare qualcosa di diverso, spero lo apprezzerai, ti amo tanto.",
+    buono: "foto/buono-piadina.png"
+  },
+  2: {
+    titolo: "Ti sblocco un ricordo",
+    foto: "foto/02.jpg",
+    bigliettino: "Il nostro primo concerto",
+    testo: "In quel momento sognavo solo di essere come siamo oggi."
+  },
+  3: {
+    titolo: "Un buono al cinema",
+    foto: "foto/03.jpg",
+    testo: "Riguardando questa foto non posso non fare questo buono.",
+    buono: "foto/buono-cinema.png"
+  },
+  4: {
+    titolo: "Questa foto ti farà ridere",
+    foto: "foto/04.jpg",
+    testo: "So che questa foto ti fa ridere, sono fierissimo di te ❤️"
+  },
+  5: {
+    titolo: "Bonus guida",
+    foto: "foto/05.jpg",
+    testo: "Prima ti immaginavo, ora è realtà. Ecco un bonus guida, andiamo dove vuoi. Guidi tu!",
+    buono: "foto/buono-guida.png"
+  },
+  6: {
+    titolo: "Per i giorni no",
+    testo: "So che a volte ti stresso, quindi penso che possa essere utile conservare questo buono.",
+    buono: "foto/buono-niente-domande.png"
+  },
+  /* 7: { ... }, 8: { ... }, e così via fino al 24 */
+};
+/* ============================================================ */
+
+const FUSO = "Europe/Rome";
+const pad = n => String(n).padStart(2, "0");
+const params = new URLSearchParams(location.search);
+
+/* Per provare il sito: aggiungi ?prova=2026-12-10T09:00 all'indirizzo */
+function adesso() {
+  const p = params.get("prova");
+  if (!p) return new Date();
+  return new Date((p.length === 10 ? p + "T12:00" : p) + ":00+01:00");
+}
+function apertura(g) {
+  const ora = (GIORNI[g] && GIORNI[g].ora != null) ? GIORNI[g].ora : ORA_APERTURA;
+  return new Date(`${ANNO}-12-${pad(g)}T${pad(ora)}:00:00+01:00`);
+}
+function quando(g) {
+  const d = apertura(g);
+  const giorno = d.toLocaleDateString("it-IT", { day: "numeric", month: "long", timeZone: FUSO });
+  const ora = d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: FUSO });
+  return { giorno, ora };
+}
+
+let aperte = [];
+try { aperte = JSON.parse(localStorage.getItem("avvento-aperte") || "[]"); } catch (e) { aperte = []; }
+function salva() { try { localStorage.setItem("avvento-aperte", JSON.stringify(aperte)); } catch (e) {} }
+
+const griglia = document.getElementById("griglia");
+const conto = document.getElementById("conto");
+const avviso = document.getElementById("avviso");
+const finestra = document.getElementById("finestra");
+document.getElementById("dedica").textContent = DEDICA;
+
+const LUCCHETTO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9h-2zm-8 0V7a3 3 0 0 1 6 0v2H9z"/></svg>';
+const caselle = [];
+for (let g = 1; g <= 24; g++) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "casella";
+  b.innerHTML = `<span>${g}</span>${LUCCHETTO}`;
+  b.addEventListener("click", () => clicca(g));
+  griglia.appendChild(b);
+  caselle.push(b);
+}
+
+function sbloccata(g) { return adesso() >= apertura(g); }
+
+function aggiorna() {
+  caselle.forEach((b, i) => {
+    const g = i + 1;
+    const libera = sbloccata(g);
+    const fatta = aperte.includes(g);
+    b.classList.toggle("chiusa", !libera);
+    b.classList.toggle("pronta", libera && !fatta);
+    b.classList.toggle("aperta", libera && fatta);
+    b.setAttribute("aria-label", libera
+      ? `Giorno ${g}, ${fatta ? "già aperta" : "da aprire"}`
+      : `Giorno ${g}, bloccata fino al ${quando(g).giorno}`);
+  });
+  const prossima = caselle.findIndex((_, i) => !sbloccata(i + 1)) + 1;
+  if (prossima === 0) { conto.textContent = "Sono tutte aperte. Buon Natale."; return; }
+  const ms = apertura(prossima) - adesso();
+  const min = Math.ceil(ms / 60000);
+  const gg = Math.floor(min / 1440), hh = Math.floor((min % 1440) / 60), mm = min % 60;
+  const parti = [];
+  if (gg) parti.push(`${gg} ${gg === 1 ? "giorno" : "giorni"}`);
+  if (hh) parti.push(`${hh} ${hh === 1 ? "ora" : "ore"}`);
+  if (!gg) parti.push(`${mm} min`);
+  conto.textContent = `La casella ${prossima} si apre tra ${parti.join(" e ")}`;
+}
+
+let timerAvviso;
+function mostraAvviso(testo) {
+  avviso.textContent = testo;
+  avviso.classList.add("visibile");
+  clearTimeout(timerAvviso);
+  timerAvviso = setTimeout(() => avviso.classList.remove("visibile"), 2800);
+}
+
+function clicca(g) {
+  if (!sbloccata(g)) {
+    const q = quando(g);
+    mostraAvviso(`Questa casella si apre il ${q.giorno} alle ${q.ora}`);
+    return;
+  }
+  apri(g);
+}
+
+function apri(g) {
+  const c = GIORNI[g] || { titolo: `Giorno ${g}`, testo: "Qui arriva una sorpresa." };
+  const corpo = document.getElementById("f-corpo");
+  corpo.textContent = "";
+  document.getElementById("f-titolo").textContent = c.titolo || `Giorno ${g}`;
+  document.getElementById("f-data").textContent = quando(g).giorno;
+
+  if (c.foto) {
+    const box = document.createElement("div");
+    box.className = "polaroid";
+    const img = document.createElement("img");
+    img.src = c.foto;
+    img.alt = c.bigliettino || c.titolo || "";
+    img.addEventListener("error", () => box.remove());
+    box.appendChild(img);
+    if (c.bigliettino) {
+      const n = document.createElement("p");
+      n.className = "bigliettino";
+      n.textContent = c.bigliettino;
+      box.appendChild(n);
+    }
+    corpo.appendChild(box);
+  } else if (c.bigliettino) {
+    const n = document.createElement("p");
+    n.className = "bigliettino";
+    n.textContent = c.bigliettino;
+    corpo.appendChild(n);
+  }
+  if (c.testo) {
+    const t = document.createElement("p");
+    t.className = "testo";
+    t.textContent = c.testo;
+    corpo.appendChild(t);
+  }
+  if (c.buono) {
+    const wrap = document.createElement("div");
+    wrap.className = "buono";
+    const im = document.createElement("img");
+    im.src = c.buono;
+    im.alt = "Buono";
+    wrap.appendChild(im);
+    corpo.appendChild(wrap);
+    const a = document.createElement("a");
+    a.className = "scarica";
+    a.href = c.buono;
+    a.download = c.buono.split("/").pop();
+    a.textContent = "Scarica il buono";
+    corpo.appendChild(a);
+  }
+  if (!aperte.includes(g)) { aperte.push(g); salva(); aggiorna(); }
+  finestra.showModal();
+}
+
+document.getElementById("chiudi").addEventListener("click", () => finestra.close());
+finestra.addEventListener("click", e => { if (e.target === finestra) finestra.close(); });
+
+aggiorna();
+setInterval(aggiorna, 30000);
+</script>
+</body>
+</html>
